@@ -43,6 +43,23 @@
       "PGOPTIONS": "-c statement_timeout=120000"
     }
   },
+  "postgres-vambe-azure": {
+    "type": "stdio",
+    "command": "npx",
+    "args": [
+      "-y",
+      "mcp-postgres-server"
+    ],
+    "env": {
+      "PG_HOST": "prod-vambe-db.postgres.database.azure.com",
+      "PG_PORT": "5432",
+      "PG_USER": "# REDACTED - set this manually",
+      "PG_PASSWORD": "# REDACTED - set this manually",
+      "PG_DATABASE": "railway",
+      "PG_SSLMODE": "require",
+      "PGOPTIONS": "-c statement_timeout=120000"
+    }
+  },
   "vambe-product-os": {
     "type": "http",
     "url": "https://product.vambe.org/api/mcp",
