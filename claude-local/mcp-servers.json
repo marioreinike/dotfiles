@@ -57,6 +57,7 @@
       "PG_PASSWORD": "# REDACTED - set this manually",
       "PG_DATABASE": "railway",
       "PG_SSLMODE": "require",
+      "PG_ALLOW_WRITE": "false",
       "PGOPTIONS": "-c statement_timeout=120000"
     }
   },
