@@ -1,7 +1,7 @@
 #!/bin/bash
 # Claude Code state hook — tracks agent state for the dashboard.
 # Writes state to /tmp/claude-agent-states/<session_id>.
-# Fires on: UserPromptSubmit, PostToolUse, Stop, Notification, SessionEnd.
+# Fires on: SessionStart, UserPromptSubmit, PostToolUse, Stop, Notification, SessionEnd.
 
 STATE_DIR="/tmp/claude-agent-states"
 mkdir -p "$STATE_DIR"
@@ -19,6 +19,12 @@ session_id=$(json_str session_id)
 event=$(json_str hook_event_name)
 
 case "$event" in
+  SessionStart)
+    # New/resumed/cleared session starts idle, so it shows up before the
+    # first prompt. Skip "compact": it fires mid-turn while still working.
+    [ "$(json_str source)" = "compact" ] && exit 0
+    state="idle"
+    ;;
   UserPromptSubmit|PostToolUse)
     state="thinking"
     ;;
