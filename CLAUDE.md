@@ -55,7 +55,7 @@ applock/          → Port-lease manager so competing agents don't collide runni
 | `tmux/tmux-pane-manager.sh` | `~/.config/tmux/tmux-pane-manager.sh` |
 | `tmux/tmux-stat.sh` | `~/.config/tmux/tmux-stat.sh` (fixed-width CPU/RAM for status-right) |
 | `agent-monitor/claude-dashboard` | `~/.local/bin/claude-dashboard` |
-| `agent-monitor/claude-state-hook` | `~/.local/bin/claude-state-hook` |
+| `agent-monitor/claude-state-hook` | `~/.local/bin/claude-state-hook` (state for the dashboard and the tmux window-tab icon, see "Agent State Icons") |
 | `agent-monitor/agent-notify` | `~/.local/bin/agent-notify` (Stop/PermissionRequest hook: macOS notification via `terminal-notifier` with a message preview; skipped while you are looking at the agent's pane) |
 | `agent-monitor/agent-focus` | `~/.local/bin/agent-focus` (notification click handler: jumps the tmux client to the agent's pane) |
 | `applock/applock` | `~/.local/bin/applock` |
@@ -105,6 +105,10 @@ Setup on a new computer:
 1. `brew install terminal-notifier`
 2. Run `terminal-notifier -title test -message test` once so macOS registers the app, then allow it under System Settings → Notifications → terminal-notifier (Banners or Alerts, sound on).
 3. Focus modes block it (including its sound). Add terminal-notifier to Allowed Notifications → Apps in each Focus that should still show agent notifications.
+
+## Agent State Icons (tmux window tabs)
+
+`claude-state-hook` runs on Claude Code's `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PermissionRequest`, `Stop`, `Notification` and `SessionEnd` hooks. Besides the state file read by `claude-dashboard`, it sets the pane option `@agent_state` (`idle` | `thinking` | `waiting`) on the agent's pane. `window-status-format` and `window-status-current-format` in `tmux.conf` join the values of all panes in a window with `#{P:...}` and show one icon on the tab, most urgent first: waiting 󰀩 (amber) > thinking 󰚩 (cyan) > idle 󱙺 (purple). A window with no agent keeps the normal activity dot. The option is cleared on `SessionEnd`, and a zsh `precmd` hook in `zshrc` clears it whenever the shell prompt comes back, so a crashed agent leaves no stale icon. Known gaps: interrupting with Esc fires no `Stop`, so the tab shows "thinking" until the next prompt.
 
 ## Key Shell Aliases
 

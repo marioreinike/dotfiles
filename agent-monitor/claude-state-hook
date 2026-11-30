@@ -1,10 +1,16 @@
 #!/bin/bash
-# Claude Code state hook — tracks agent state for the dashboard.
-# Writes state to /tmp/claude-agent-states/<session_id>.
-# Fires on: SessionStart, UserPromptSubmit, PostToolUse, Stop, Notification, SessionEnd.
+# Claude Code state hook — tracks agent state for the dashboard and tmux.
+# Writes state to /tmp/claude-agent-states/<session_id> (read by
+# claude-dashboard) and to the pane-scoped tmux option @agent_state (read by
+# window-status-format in tmux.conf to show an icon on the window tab).
+# States: idle | thinking | waiting.
+# Fires on: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse,
+# PermissionRequest, Stop, Notification, SessionEnd.
 
 STATE_DIR="/tmp/claude-agent-states"
 mkdir -p "$STATE_DIR"
+
+TMUX_BIN=$(command -v tmux || echo /opt/homebrew/bin/tmux)
 
 input=$(head -c 4096)
 
@@ -25,8 +31,14 @@ case "$event" in
     [ "$(json_str source)" = "compact" ] && exit 0
     state="idle"
     ;;
-  UserPromptSubmit|PostToolUse)
+  UserPromptSubmit|PreToolUse|PostToolUse)
+    # PreToolUse also flips "waiting" back to "thinking" right after a
+    # permission is granted or a question is answered.
     state="thinking"
+    ;;
+  PermissionRequest)
+    # Permission dialog or AskUserQuestion: the agent waits for you.
+    state="waiting"
     ;;
   Stop)
     state="idle"
@@ -40,8 +52,7 @@ case "$event" in
     esac
     ;;
   SessionEnd)
-    rm -f "$STATE_DIR/$session_id"
-    exit 0
+    state=""
     ;;
   *)
     exit 0
@@ -60,6 +71,27 @@ for _ in 1 2 3 4 5 6; do
   fi
   pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
 done
-[ -z "$agent_tty" ] && exit 0
 
+# tmux pane of the agent: TMUX_PANE is normally inherited; fall back to
+# mapping the agent's TTY to a pane.
+pane="$TMUX_PANE"
+if [ -z "$pane" ] && [ -n "$agent_tty" ]; then
+  pane=$("$TMUX_BIN" list-panes -a -F '#{pane_tty} #{pane_id}' 2>/dev/null \
+    | awk -v t="/dev/$agent_tty" '$1 == t { print $2; exit }')
+fi
+
+if [ -n "$pane" ]; then
+  if [ -n "$state" ]; then
+    "$TMUX_BIN" set-option -p -t "$pane" @agent_state "$state" 2>/dev/null
+  else
+    "$TMUX_BIN" set-option -pu -t "$pane" @agent_state 2>/dev/null
+  fi
+fi
+
+if [ -z "$state" ]; then
+  rm -f "$STATE_DIR/$session_id"
+  exit 0
+fi
+
+[ -z "$agent_tty" ] && exit 0
 printf '%s\n%s\n' "$state" "$agent_tty" > "$STATE_DIR/$session_id"

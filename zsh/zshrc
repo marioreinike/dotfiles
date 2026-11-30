@@ -301,3 +301,13 @@ if [[ -n "$TMUX_PANE" ]]; then
   }
   add-zsh-hook precmd _save_cmd_output_for_tmux
 fi
+
+# Clear the Claude Code agent state icon (pane option @agent_state, set by
+# claude-state-hook and shown on the tmux window tab) whenever the shell
+# prompt comes back: no agent runs in the foreground anymore, so an agent
+# that crashed without firing SessionEnd leaves no stale icon.
+if [[ -n "$TMUX_PANE" ]]; then
+  autoload -Uz add-zsh-hook
+  _clear_agent_state_for_tmux() { command tmux set-option -pu -t "$TMUX_PANE" @agent_state 2>/dev/null }
+  add-zsh-hook precmd _clear_agent_state_for_tmux
+fi
