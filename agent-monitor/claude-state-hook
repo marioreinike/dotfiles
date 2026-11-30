@@ -81,6 +81,14 @@ if [ -z "$pane" ] && [ -n "$agent_tty" ]; then
 fi
 
 if [ -n "$pane" ]; then
+  # A new prompt or the end of the session clears the sticky unread mark set
+  # with prefix + u (tmux.conf). Real notification tags are left to the
+  # tmux focus hooks.
+  if [ "$event" = "UserPromptSubmit" ] || [ "$event" = "SessionEnd" ]; then
+    if [ "$("$TMUX_BIN" show-options -pv -t "$pane" @agent_notify 2>/dev/null)" = "manual" ]; then
+      "$TMUX_BIN" set-option -pu -t "$pane" @agent_notify 2>/dev/null
+    fi
+  fi
   if [ -n "$state" ]; then
     "$TMUX_BIN" set-option -p -t "$pane" @agent_state "$state" 2>/dev/null
   else

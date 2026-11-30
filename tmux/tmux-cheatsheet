@@ -67,6 +67,7 @@ prefix + Y             Copy last command (text only) to clipboard
 prefix + O             Copy last command + its output to clipboard
 prefix + Ctrl+c        Open VS Code (current dir)
 prefix + A             Agent dashboard (Claude Code monitor)
+prefix + u             Mark agent in pane as unread (toggle; cleared on next prompt)
 prefix + g             Lazygit popup (current dir)
 prefix + T             Terminal popup (current dir)
 prefix + i             Info popup (dir + git summary)
