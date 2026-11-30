@@ -90,9 +90,15 @@ if [ -n "$pane" ]; then
     fi
   fi
   if [ -n "$state" ]; then
-    "$TMUX_BIN" set-option -p -t "$pane" @agent_state "$state" 2>/dev/null
+    # @agent_state_since: epoch of the last state change (menu bar "hace 4m").
+    prev=$("$TMUX_BIN" show-options -pv -t "$pane" @agent_state 2>/dev/null)
+    if [ "$prev" != "$state" ]; then
+      "$TMUX_BIN" set-option -p -t "$pane" @agent_state "$state" \; \
+        set-option -p -t "$pane" @agent_state_since "$(date +%s)" 2>/dev/null
+    fi
   else
-    "$TMUX_BIN" set-option -pu -t "$pane" @agent_state 2>/dev/null
+    "$TMUX_BIN" set-option -pu -t "$pane" @agent_state \; \
+      set-option -pu -t "$pane" @agent_state_since 2>/dev/null
   fi
 fi
 

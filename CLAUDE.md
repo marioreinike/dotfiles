@@ -26,7 +26,7 @@ zed/              → Zed editor settings and keymap (~/.config/zed/)
 nvim/             → Neovim config with NvChad (~/.config/nvim/lua/ and .stylua.toml)
 tmux/             → Tmux terminal multiplexer config (~/.config/tmux/)
 nano/             → Nano editor config (~/.nanorc)
-agent-monitor/    → Claude Code agent dashboard and notification scripts (~/.local/bin/)
+agent-monitor/    → Claude Code agent dashboard and notification scripts (~/.local/bin/) and SwiftBar menu bar plugin
 applock/          → Port-lease manager so competing agents don't collide running apps (~/.local/bin/applock)
 ```
 
@@ -57,7 +57,8 @@ applock/          → Port-lease manager so competing agents don't collide runni
 | `agent-monitor/claude-dashboard` | `~/.local/bin/claude-dashboard` |
 | `agent-monitor/claude-state-hook` | `~/.local/bin/claude-state-hook` (state for the dashboard and the tmux window-tab icon, see "Agent State Icons") |
 | `agent-monitor/agent-notify` | `~/.local/bin/agent-notify` (Stop/PermissionRequest hook: macOS notification via `terminal-notifier` with a message preview; skipped while you are looking at the agent's pane) |
-| `agent-monitor/agent-focus` | `~/.local/bin/agent-focus` (notification click handler: jumps the tmux client to the agent's pane) |
+| `agent-monitor/agent-focus` | `~/.local/bin/agent-focus` (notification and menu bar click handler: jumps the tmux client to the agent's pane and brings iTerm2 to the front) |
+| `agent-monitor/claude-menubar` | `~/.config/swiftbar/claude-agents.sh` (SwiftBar plugin, see "Agent Menu Bar") |
 | `applock/applock` | `~/.local/bin/applock` |
 | `applock/services.example.json` | (seeds `~/.applock/services.json` on first use; runtime state under `~/.applock/` is NOT tracked) |
 | `claude-local/CLAUDE.md` | `~/.claude/CLAUDE.md` |
@@ -109,6 +110,15 @@ Setup on a new computer:
 ## Agent State Icons (tmux window tabs)
 
 `claude-state-hook` runs on Claude Code's `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PermissionRequest`, `Stop`, `Notification` and `SessionEnd` hooks. Besides the state file read by `claude-dashboard`, it sets the pane option `@agent_state` (`idle` | `thinking` | `waiting`) on the agent's pane. `window-status-format` and `window-status-current-format` in `tmux.conf` join the values of all panes in a window with `#{P:...}` and show one icon on the tab, most urgent first: waiting 󰀩 (amber, asked a question or wants a permission) > active 󰚩 (cyan, thinking, or finished with output you have not seen) > idle 󱙺 (purple, finished and seen). "Unread" reuses the `@agent_notify` pane tag from agent-notify: it is set when the agent finishes while you are not looking at its pane and cleared when you enter the pane. `prefix + u` toggles a sticky manual unread mark (`@agent_notify=manual`) on the current agent pane, for answers you read but cannot act on yet: the focus hooks skip it, and `claude-state-hook` clears it on the next `UserPromptSubmit` (or `SessionEnd`). A window with no agent keeps the normal activity dot. The option is cleared on `SessionEnd`, and a zsh `precmd` hook in `zshrc` clears it whenever the shell prompt comes back, so a crashed agent leaves no stale icon. Known gaps: interrupting with Esc fires no `Stop`, so the tab shows "thinking" until the next prompt.
+
+## Agent Menu Bar (SwiftBar)
+
+`claude-menubar` is a streamable SwiftBar plugin that reads the same pane options as the tmux tabs (`@agent_state`, `@agent_state_since`, `@agent_notify`) with one `tmux list-panes -a` per second and redraws only on change. The menu bar title is the icon and count of the most urgent non-empty state (󰀩 waiting > 󰚩 active > 󱙺 idle; grey 󱙺 when no agent runs). The menu lists agents grouped by state with window, Claude's pane title, sub-state (trabajando / sin leer) and time since the last state change; clicking one runs `agent-focus`. Only agents inside tmux are listed.
+
+Setup on a new computer:
+1. `brew install --cask swiftbar`
+2. `defaults write com.ameba.SwiftBar PluginDirectory -string "$HOME/.config/swiftbar"` (the folder must hold only plugins), then copy the plugin there as `claude-agents.sh` (executable).
+3. Open SwiftBar and enable "Launch at Login" in its preferences.
 
 ## Key Shell Aliases
 
