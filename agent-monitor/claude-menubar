@@ -15,9 +15,10 @@
 #   active   󰚩  thinking, or finished with output you have not seen
 #   idle     󱙺  finished and seen
 # Menu bar title: icon + count for every state with agents, most urgent
-# first, each in its own color (ANSI truecolor, palette picked for the light
-# or dark menu bar). With no agents it shows a grey idle icon without a
-# count instead of hiding: a hidden item loses its menu bar position.
+# first, in the menu bar's own text color like the system icons (SwiftBar
+# renders ANSI truecolor in the title as broken background blocks). With no
+# agents it shows a grey idle icon without a count instead of hiding: a
+# hidden item loses its menu bar position.
 # Menu: agents grouped by state; clicking one runs agent-focus on its pane.
 #
 # Installed as claude-agents.2s.sh: SwiftBar reruns it every 2 seconds (one
@@ -30,8 +31,7 @@ FOCUS="$HOME/.local/bin/agent-focus"
 FONT="MesloLGS-NF-Regular"
 
 render() {
-  local tab=$'\t' dark=0
-  [ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" = "Dark" ] && dark=1
+  local tab=$'\t'
   "$TMUX_BIN" list-panes -a -F "#{pane_id}${tab}#{@agent_state}${tab}#{?#{@agent_notify},1,0}${tab}#{@agent_state_since}${tab}#{session_name}${tab}#{window_index}:#{window_name}${tab}#{pane_title}" 2>/dev/null |
   awk -F'\t' -v OFS='\t' -v now="$(date +%s)" '
     $2 == "" { next }
@@ -46,7 +46,7 @@ render() {
       print grp, key, $1, sub_, (known ? now - since : -1), $5, $6, $7
     }' |
   sort -t$'\t' -k1,1n -k2,2n |
-  awk -F'\t' -v focus="$FOCUS" -v font="$FONT" -v dark="$dark" '
+  awk -F'\t' -v focus="$FOCUS" -v font="$FONT" '
     function age(s) {
       if (s < 60)    return "ahora"
       if (s < 3600)  return "hace " int(s / 60) "m"
@@ -79,15 +79,12 @@ render() {
         printf "󱙺 | font=%s size=14 color=%s\n---\nSin agentes en tmux\n", font, grey
         exit
       }
-      # Title segments as "r;g;b" for ANSI truecolor (\033[38;2;r;g;bm).
-      if (dark) { rgb[1] = "255;200;61"; rgb[2] = "43;230;224"; rgb[3] = "182;107;255" }
-      else      { rgb[1] = "176;120;0";  rgb[2] = "14;143;138"; rgb[3] = "122;69;192" }
       title = ""
       for (g = 1; g <= 3; g++) {
         if (!count[g]) continue
-        title = title (title != "" ? "  " : "") "\033[38;2;" rgb[g] "m" icon[g] " " count[g]
+        title = title (title != "" ? "  " : "") icon[g] " " count[g]
       }
-      printf "%s\033[0m | font=%s size=14 ansi=true\n", title, font
+      printf "%s | font=%s size=14\n", title, font
       print "---"
 
       multi = 0; for (s in sessions) multi++
