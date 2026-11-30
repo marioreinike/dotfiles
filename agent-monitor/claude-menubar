@@ -13,7 +13,7 @@
 # every agent pane, so it shows the same four states as the tmux window tabs,
 # ordered by how much they need you:
 #   waiting   󰀩  asked a question or wants a permission
-#   unread    󱜙  finished with output you have not seen ("Por revisar")
+#   unread    󰗠  finished with output you have not seen ("Por revisar")
 #   thinking  󰚩  working on its own
 #   idle      󱙺  finished and seen
 # Menu bar title: icon + count for waiting, unread and thinking (idle needs
@@ -78,7 +78,7 @@ render() {
       sessions[$5] = 1
     }
     END {
-      icon[1] = "󰀩"; icon[2] = "󱜙"; icon[3] = "󰚩"; icon[4] = "󱙺"
+      icon[1] = "󰀩"; icon[2] = "󰗠"; icon[3] = "󰚩"; icon[4] = "󱙺"
       label[1] = "Esperando"; label[2] = "Por revisar"; label[3] = "Trabajando"; label[4] = "Idle"
       # light-menubar,dark-menubar
       color[1] = "#B07800,#FFC83D"; color[2] = "#D0247F,#FF3CA6"
