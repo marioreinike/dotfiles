@@ -29,6 +29,7 @@
 TMUX_BIN=$(command -v tmux || echo /opt/homebrew/bin/tmux)
 FOCUS="$HOME/.local/bin/agent-focus"
 FONT="MesloLGS-NF-Regular"
+FONT_BOLD="MesloLGS-NF-Bold"
 
 render() {
   local tab=$'\t'
@@ -46,7 +47,7 @@ render() {
       print grp, key, $1, sub_, (known ? now - since : -1), $5, $6, $7
     }' |
   sort -t$'\t' -k1,1n -k2,2n |
-  awk -F'\t' -v focus="$FOCUS" -v font="$FONT" '
+  awk -F'\t' -v focus="$FOCUS" -v font="$FONT" -v boldfont="$FONT_BOLD" '
     function age(s) {
       if (s < 60)    return "ahora"
       if (s < 3600)  return "hace " int(s / 60) "m"
@@ -100,8 +101,10 @@ render() {
         meta = sublabel[i]
         if (secs[i] >= 0) meta = (meta != "" ? meta " · " : "") age(secs[i])
         if (meta != "") meta = "  (" meta ")"
+        # Unread agents in bold, like unread mail.
+        rowfont = (sublabel[i] == "sin leer") ? boldfont : font
         printf "%s — %s%s | bash=\"%s\" param1=\"%s\" terminal=false length=90 font=%s\n", \
-          where, ttl[i], meta, focus, pane[i], font
+          where, ttl[i], meta, focus, pane[i], rowfont
       }
     }'
 }
