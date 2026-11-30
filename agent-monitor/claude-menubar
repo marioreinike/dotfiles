@@ -10,15 +10,17 @@
 #
 # Reads the pane options that claude-state-hook (@agent_state,
 # @agent_state_since) and agent-notify / prefix + u (@agent_notify) keep on
-# every agent pane, so it shows the same three states as the tmux window tabs:
-#   waiting  󰀩  asked a question or wants a permission
-#   active   󰚩  thinking, or finished with output you have not seen
-#   idle     󱙺  finished and seen
-# Menu bar title: icon + count for every state with agents, most urgent
-# first, in the menu bar's own text color like the system icons (SwiftBar
-# renders ANSI truecolor in the title as broken background blocks). With no
-# agents it shows a grey idle icon without a count instead of hiding: a
-# hidden item loses its menu bar position.
+# every agent pane, so it shows the same four states as the tmux window tabs,
+# ordered by how much they need you:
+#   waiting   󰀩  asked a question or wants a permission
+#   unread    󱜙  finished with output you have not seen ("Por revisar")
+#   thinking  󰚩  working on its own
+#   idle      󱙺  finished and seen
+# Menu bar title: icon + count for waiting, unread and thinking (idle needs
+# nothing from you), in the menu bar's own text color like the system icons
+# (SwiftBar renders ANSI truecolor in the title as broken background
+# blocks). When none of those has agents it shows a grey idle icon without a
+# count instead of hiding: a hidden item loses its menu bar position.
 # Menu: agents grouped by state; clicking one runs agent-focus on its pane.
 #
 # Installed as claude-agents.2s.sh: SwiftBar reruns it every 2 seconds (one
@@ -28,13 +30,11 @@
 
 TMUX_BIN=$(command -v tmux || echo /opt/homebrew/bin/tmux)
 FOCUS="$HOME/.local/bin/agent-focus"
-# Title and group headers need Nerd Font glyphs (Meslo). Agent rows use SF Mono
-# for its Heavy weight on unread rows (Meslo's Bold is too light to stand out).
+# Title and group headers need Nerd Font glyphs (Meslo). Agent rows use SF Mono.
 # SF Mono ships inside Terminal.app; install it with:
-#   cp /System/Applications/Utilities/Terminal.app/Contents/Resources/Fonts/SF-Mono-{Regular,Heavy}.otf ~/Library/Fonts/
+#   cp /System/Applications/Utilities/Terminal.app/Contents/Resources/Fonts/SF-Mono-Regular.otf ~/Library/Fonts/
 FONT="MesloLGS-NF-Regular"
 ROW_FONT="SFMono-Regular"
-ROW_FONT_UNREAD="SFMono-Heavy"
 
 render() {
   local tab=$'\t'
@@ -45,14 +45,17 @@ render() {
       # Panes whose state predates @agent_state_since get no age.
       known = ($4 ~ /^[0-9]+$/)
       since = known ? $4 : now
-      if ($2 == "waiting")                { grp = 1; key = since;                 sub_ = "" }
-      else if ($2 == "thinking")          { grp = 2; key = 1e11 + (1e10 - since); sub_ = "trabajando" }
-      else if ($3 == 1)                   { grp = 2; key = 1e10 - since;          sub_ = "sin leer" }
-      else                                { grp = 3; key = 1e10 - since;          sub_ = "" }
-      print grp, key, $1, sub_, (known ? now - since : -1), $5, $6, $7
+      # Same precedence as the tmux tabs: an unread mark beats thinking.
+      if ($2 == "waiting")       grp = 1
+      else if ($3 == 1)          grp = 2
+      else if ($2 == "thinking") grp = 3
+      else                       grp = 4
+      # Waiting: longest wait first. Others: most recent change first.
+      key = (grp == 1) ? since : 1e10 - since
+      print grp, key, $1, (known ? now - since : -1), $5, $6, $7
     }' |
   sort -t$'\t' -k1,1n -k2,2n |
-  awk -F'\t' -v focus="$FOCUS" -v font="$FONT" -v rowfont_read="$ROW_FONT" -v rowfont_unread="$ROW_FONT_UNREAD" '
+  awk -F'\t' -v focus="$FOCUS" -v font="$FONT" -v rowfont="$ROW_FONT" '
     function age(s) {
       if (s < 60)    return "ahora"
       if (s < 3600)  return "hace " int(s / 60) "m"
@@ -66,32 +69,32 @@ render() {
     }
     {
       n++
-      grp[n] = $1; pane[n] = $3; sublabel[n] = $4; secs[n] = $5
-      sess[n] = clean($6); win[n] = clean($7); title = $8
+      grp[n] = $1; pane[n] = $3; secs[n] = $4
+      sess[n] = clean($5); win[n] = clean($6); title = $7
       # Claude Code prefixes its pane title with a status glyph ("✳ ", spinner).
       if (title !~ /^[A-Za-z0-9]/) sub(/^[^ ]* /, "", title)
       ttl[n] = clean(title)
       count[$1]++
-      sessions[$6] = 1
+      sessions[$5] = 1
     }
     END {
-      icon[1] = "󰀩"; icon[2] = "󰚩"; icon[3] = "󱙺"
-      label[1] = "Esperando"; label[2] = "Activos"; label[3] = "Idle"
+      icon[1] = "󰀩"; icon[2] = "󱜙"; icon[3] = "󰚩"; icon[4] = "󱙺"
+      label[1] = "Esperando"; label[2] = "Por revisar"; label[3] = "Trabajando"; label[4] = "Idle"
       # light-menubar,dark-menubar
-      color[1] = "#B07800,#FFC83D"; color[2] = "#0E8F8A,#2BE6E0"; color[3] = "#7A45C0,#B66BFF"
+      color[1] = "#B07800,#FFC83D"; color[2] = "#D0247F,#FF3CA6"
+      color[3] = "#0E8F8A,#2BE6E0"; color[4] = "#7A45C0,#B66BFF"
       grey = "#8E8E93,#8E8E93"
 
-      if (n == 0) {
-        printf "󱙺 | font=%s size=14 color=%s\n---\nSin agentes en tmux\n", font, grey
-        exit
-      }
       title = ""
       for (g = 1; g <= 3; g++) {
         if (!count[g]) continue
         title = title (title != "" ? "  " : "") icon[g] " " count[g]
       }
-      printf "%s | font=%s size=14\n", title, font
+      if (title == "") printf "%s | font=%s size=14 color=%s\n", icon[4], font, grey
+      else             printf "%s | font=%s size=14\n", title, font
       print "---"
+
+      if (n == 0) { print "Sin agentes en tmux"; exit }
 
       multi = 0; for (s in sessions) multi++
       prev = 0
@@ -103,11 +106,7 @@ render() {
           prev = g
         }
         where = (multi > 1 ? sess[i] " · " : "") win[i]
-        meta = sublabel[i]
-        if (secs[i] >= 0) meta = (meta != "" ? meta " · " : "") age(secs[i])
-        if (meta != "") meta = "  (" meta ")"
-        # Unread agents in bold, like unread mail.
-        rowfont = (sublabel[i] == "sin leer") ? rowfont_unread : rowfont_read
+        meta = (secs[i] >= 0) ? "  (" age(secs[i]) ")" : ""
         printf "%s — %s%s | bash=\"%s\" param1=\"%s\" terminal=false length=90 font=%s\n", \
           where, ttl[i], meta, focus, pane[i], rowfont
       }
