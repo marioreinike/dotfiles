@@ -58,7 +58,7 @@ applock/          → Port-lease manager so competing agents don't collide runni
 | `agent-monitor/claude-state-hook` | `~/.local/bin/claude-state-hook` (state for the dashboard and the tmux window-tab icon, see "Agent State Icons") |
 | `agent-monitor/agent-notify` | `~/.local/bin/agent-notify` (Stop/PermissionRequest hook: macOS notification via `terminal-notifier` with a message preview; skipped while you are looking at the agent's pane) |
 | `agent-monitor/agent-focus` | `~/.local/bin/agent-focus` (notification and menu bar click handler: jumps the tmux client to the agent's pane and brings iTerm2 to the front) |
-| `agent-monitor/claude-menubar` | `~/.config/swiftbar/claude-agents.sh` (SwiftBar plugin, see "Agent Menu Bar") |
+| `agent-monitor/claude-menubar` | `~/.config/swiftbar/claude-agents.2s.sh` (SwiftBar plugin, see "Agent Menu Bar"; the `.2s.` in the name is its refresh interval) |
 | `applock/applock` | `~/.local/bin/applock` |
 | `applock/services.example.json` | (seeds `~/.applock/services.json` on first use; runtime state under `~/.applock/` is NOT tracked) |
 | `claude-local/CLAUDE.md` | `~/.claude/CLAUDE.md` |
@@ -113,11 +113,11 @@ Setup on a new computer:
 
 ## Agent Menu Bar (SwiftBar)
 
-`claude-menubar` is a streamable SwiftBar plugin that reads the same pane options as the tmux tabs (`@agent_state`, `@agent_state_since`, `@agent_notify`) with one `tmux list-panes -a` per second and redraws only on change. The menu bar title is the icon and count of the most urgent non-empty state (󰀩 waiting > 󰚩 active > 󱙺 idle; grey 󱙺 when no agent runs). The menu lists agents grouped by state with window, Claude's pane title, sub-state (trabajando / sin leer) and time since the last state change; clicking one runs `agent-focus`. Only agents inside tmux are listed.
+`claude-menubar` is a SwiftBar plugin, rerun every 2 seconds, that reads the same pane options as the tmux tabs (`@agent_state`, `@agent_state_since`, `@agent_notify`) with one `tmux list-panes -a`. It is deliberately not a streamable plugin: SwiftBar hides a streamable item for an instant on every update, and macOS then moves it to the end of the menu bar. The menu bar title is the icon and count of the most urgent non-empty state (󰀩 waiting > 󰚩 active > 󱙺 idle; grey 󱙺 when no agent runs). The menu lists agents grouped by state with window, Claude's pane title, sub-state (trabajando / sin leer) and time since the last state change; clicking one runs `agent-focus`. Only agents inside tmux are listed.
 
 Setup on a new computer:
 1. `brew install --cask swiftbar`
-2. `defaults write com.ameba.SwiftBar PluginDirectory -string "$HOME/.config/swiftbar"` (the folder must hold only plugins), then copy the plugin there as `claude-agents.sh` (executable).
+2. `defaults write com.ameba.SwiftBar PluginDirectory -string "$HOME/.config/swiftbar"` (the folder must hold only plugins), then copy the plugin there as `claude-agents.2s.sh` (executable).
 3. Open SwiftBar and enable "Launch at Login" in its preferences.
 
 ## Key Shell Aliases

@@ -1,7 +1,6 @@
 #!/bin/bash
 # <xbar.title>Claude agents</xbar.title>
 # <xbar.desc>Claude Code agents running in tmux, grouped by state; click one to jump to its pane.</xbar.desc>
-# <swiftbar.type>streamable</swiftbar.type>
 # <swiftbar.hideAbout>true</swiftbar.hideAbout>
 # <swiftbar.hideRunInTerminal>true</swiftbar.hideRunInTerminal>
 # <swiftbar.hideLastUpdated>true</swiftbar.hideLastUpdated>
@@ -18,8 +17,10 @@
 # Menu bar title: icon + count of the most urgent non-empty state.
 # Menu: agents grouped by state; clicking one runs agent-focus on its pane.
 #
-# Streamable: polls tmux once per second and redraws only when the output
-# changes (SwiftBar replaces the menu on every "~~~" line).
+# Installed as claude-agents.2s.sh: SwiftBar reruns it every 2 seconds (one
+# tmux list-panes call). Not a streamable plugin on purpose: SwiftBar hides
+# a streamable item for an instant on every "~~~" update, and macOS then
+# moves it to the end of the menu bar, losing the position you dragged it to.
 
 TMUX_BIN=$(command -v tmux || echo /opt/homebrew/bin/tmux)
 FOCUS="$HOME/.local/bin/agent-focus"
@@ -97,13 +98,4 @@ render() {
     }'
 }
 
-last=""
-while :; do
-  out=$(render)
-  if [ "$out" != "$last" ]; then
-    echo "~~~"
-    printf '%s\n' "$out"
-    last="$out"
-  fi
-  sleep 1
-done
+render
