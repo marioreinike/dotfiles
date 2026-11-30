@@ -118,7 +118,8 @@ Setup on a new computer:
 Setup on a new computer:
 1. `brew install --cask swiftbar`
 2. `defaults write com.ameba.SwiftBar PluginDirectory -string "$HOME/.config/swiftbar"` (the folder must hold only plugins), then copy the plugin there as `claude-agents.2s.sh` (executable).
-3. Open SwiftBar and enable "Launch at Login" in its preferences.
+3. Install SF Mono (agent rows use `SFMono-Regular`, and `SFMono-Heavy` for unread ones): `cp /System/Applications/Utilities/Terminal.app/Contents/Resources/Fonts/SF-Mono-{Regular,Heavy}.otf ~/Library/Fonts/`
+4. Open SwiftBar and enable "Launch at Login" in its preferences.
 
 ## Key Shell Aliases
 

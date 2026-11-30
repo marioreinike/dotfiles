@@ -28,8 +28,13 @@
 
 TMUX_BIN=$(command -v tmux || echo /opt/homebrew/bin/tmux)
 FOCUS="$HOME/.local/bin/agent-focus"
+# Title and group headers need Nerd Font glyphs (Meslo). Agent rows use SF Mono
+# for its Heavy weight on unread rows (Meslo's Bold is too light to stand out).
+# SF Mono ships inside Terminal.app; install it with:
+#   cp /System/Applications/Utilities/Terminal.app/Contents/Resources/Fonts/SF-Mono-{Regular,Heavy}.otf ~/Library/Fonts/
 FONT="MesloLGS-NF-Regular"
-FONT_BOLD="MesloLGS-NF-Bold"
+ROW_FONT="SFMono-Regular"
+ROW_FONT_UNREAD="SFMono-Heavy"
 
 render() {
   local tab=$'\t'
@@ -47,7 +52,7 @@ render() {
       print grp, key, $1, sub_, (known ? now - since : -1), $5, $6, $7
     }' |
   sort -t$'\t' -k1,1n -k2,2n |
-  awk -F'\t' -v focus="$FOCUS" -v font="$FONT" -v boldfont="$FONT_BOLD" '
+  awk -F'\t' -v focus="$FOCUS" -v font="$FONT" -v rowfont_read="$ROW_FONT" -v rowfont_unread="$ROW_FONT_UNREAD" '
     function age(s) {
       if (s < 60)    return "ahora"
       if (s < 3600)  return "hace " int(s / 60) "m"
@@ -102,7 +107,7 @@ render() {
         if (secs[i] >= 0) meta = (meta != "" ? meta " · " : "") age(secs[i])
         if (meta != "") meta = "  (" meta ")"
         # Unread agents in bold, like unread mail.
-        rowfont = (sublabel[i] == "sin leer") ? boldfont : font
+        rowfont = (sublabel[i] == "sin leer") ? rowfont_unread : rowfont_read
         printf "%s — %s%s | bash=\"%s\" param1=\"%s\" terminal=false length=90 font=%s\n", \
           where, ttl[i], meta, focus, pane[i], rowfont
       }
