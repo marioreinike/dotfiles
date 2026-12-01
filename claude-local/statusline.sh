@@ -26,12 +26,22 @@ case "$DIR" in
   "$HOME"/*) DISPLAY_DIR="~${DIR#$HOME}" ;;
   *) DISPLAY_DIR="$DIR" ;;
 esac
+BRANCH=""
+if [ -n "$DIR" ]; then
+  BRANCH=$(git -C "$DIR" --no-optional-locks branch --show-current 2>/dev/null)
+  if [ -z "$BRANCH" ]; then
+    SHA=$(git -C "$DIR" --no-optional-locks rev-parse --short HEAD 2>/dev/null)
+    [ -n "$SHA" ] && BRANCH="detached@$SHA"
+  fi
+fi
+BRANCH_LABEL=""
+[ -n "$BRANCH" ] && BRANCH_LABEL="  $BRANCH"
 if [ -n "$EFFORT" ]; then
   MODEL_LABEL="$MODEL · $EFFORT"
 else
   MODEL_LABEL="$MODEL"
 fi
-TEXT="📁 ${DISPLAY_DIR} [$MODEL_LABEL] Context: $(fmt_tokens "$USED") / $(fmt_tokens "$TOTAL") (${PCT}%)"
+TEXT="📁 ${DISPLAY_DIR}${BRANCH_LABEL} [$MODEL_LABEL] Context: $(fmt_tokens "$USED") / $(fmt_tokens "$TOTAL") (${PCT}%)"
 if [ "$USED" -ge 650000 ]; then
   echo -e "\033[31m${TEXT}\033[0m"
 elif [ "$USED" -ge 500000 ]; then
