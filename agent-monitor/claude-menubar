@@ -38,7 +38,7 @@ ROW_FONT="SFMono-Regular"
 
 render() {
   local tab=$'\t'
-  "$TMUX_BIN" list-panes -a -F "#{pane_id}${tab}#{@agent_state}${tab}#{?#{@agent_notify},1,0}${tab}#{@agent_state_since}${tab}#{session_name}${tab}#{window_index}:#{window_name}${tab}#{pane_title}" 2>/dev/null |
+  "$TMUX_BIN" -u list-panes -a -F "#{pane_id}${tab}#{@agent_state}${tab}#{?#{@agent_notify},1,0}${tab}#{@agent_state_since}${tab}#{session_name}${tab}#{window_index}:#{window_name}${tab}#{pane_title}" 2>/dev/null |
   awk -F'\t' -v OFS='\t' -v now="$(date +%s)" '
     $2 == "" { next }
     {
