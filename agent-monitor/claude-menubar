@@ -35,6 +35,11 @@ FOCUS="$HOME/.local/bin/agent-focus"
 #   cp /System/Applications/Utilities/Terminal.app/Contents/Resources/Fonts/SF-Mono-Regular.otf ~/Library/Fonts/
 FONT="MesloLGS-NF-Regular"
 ROW_FONT="SFMono-Regular"
+# Global hotkey that opens the menu (SwiftBar: shortcut= on the title line).
+# SwiftBar pauses its hotkeys while the menu is open, so the same shortcut is
+# also set on a no-op "Cerrar" row: pressing it again triggers that row, which
+# closes the menu. With the menu closed the row does nothing.
+HOTKEY="CMD+OPTION+A"
 
 render() {
   local tab=$'\t'
@@ -55,7 +60,8 @@ render() {
       print grp, key, $1, (known ? now - since : -1), $5, $6, $7
     }' |
   sort -t$'\t' -k1,1n -k2,2n |
-  awk -F'\t' -v focus="$FOCUS" -v font="$FONT" -v rowfont="$ROW_FONT" '
+  awk -F'\t' -v focus="$FOCUS" -v font="$FONT" -v rowfont="$ROW_FONT" -v hotkey="$HOTKEY" \
+    -v dark="$([ "$OS_APPEARANCE" = Dark ] && echo 1 || echo 0)" '
     function age(s) {
       if (s < 60)    return "ahora"
       if (s < 3600)  return "hace " int(s / 60) "m"
@@ -77,12 +83,17 @@ render() {
       count[$1]++
       sessions[$5] = 1
     }
+    function close_row() {
+      print "---"
+      printf "Cerrar | bash=/usr/bin/true terminal=false shortcut=%s\n", hotkey
+    }
     END {
       icon[1] = "󰀩"; icon[2] = "󰗠"; icon[3] = "󰚩"; icon[4] = "󱙺"
       label[1] = "Esperando"; label[2] = "Por revisar"; label[3] = "Trabajando"; label[4] = "Idle"
-      # light-menubar,dark-menubar
-      color[1] = "#B07800,#FFC83D"; color[2] = "#D0247F,#FF3CA6"
-      color[3] = "#0E8F8A,#2BE6E0"; color[4] = "#7A45C0,#B66BFF"
+      # Group header colors, as ANSI 256-color codes. Not color=: SwiftBar makes
+      # any row with color= selectable, and the arrow keys would stop on it.
+      if (dark) { color[1] = 221; color[2] = 205; color[3] = 44; color[4] = 135 }
+      else      { color[1] = 136; color[2] = 162; color[3] = 30; color[4] = 97 }
       grey = "#8E8E93,#8E8E93"
 
       title = ""
@@ -90,11 +101,11 @@ render() {
         if (!count[g]) continue
         title = title (title != "" ? "  " : "") icon[g] " " count[g]
       }
-      if (title == "") printf "%s | font=%s size=14 color=%s\n", icon[4], font, grey
-      else             printf "%s | font=%s size=14\n", title, font
+      if (title == "") printf "%s | font=%s size=14 color=%s shortcut=%s\n", icon[4], font, grey, hotkey
+      else             printf "%s | font=%s size=14 shortcut=%s\n", title, font, hotkey
       print "---"
 
-      if (n == 0) { print "Sin agentes en tmux"; exit }
+      if (n == 0) { print "Sin agentes en tmux"; close_row(); exit }
 
       multi = 0; for (s in sessions) multi++
       prev = 0
@@ -102,7 +113,7 @@ render() {
         g = grp[i]
         if (g != prev) {
           if (prev) print "---"
-          printf "%s %s (%d) | font=%s color=%s\n", icon[g], label[g], count[g], font, color[g]
+          printf "\033[38;5;%dm%s %s (%d) | font=%s ansi=true\n", color[g], icon[g], label[g], count[g], font
           prev = g
         }
         where = (multi > 1 ? sess[i] " · " : "") win[i]
@@ -110,6 +121,7 @@ render() {
         printf "%s — %s%s | bash=\"%s\" param1=\"%s\" terminal=false length=90 font=%s\n", \
           where, ttl[i], meta, focus, pane[i], rowfont
       }
+      close_row()
     }'
 }
 

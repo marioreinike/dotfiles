@@ -115,6 +115,8 @@ Setup on a new computer:
 
 `claude-menubar` is a SwiftBar plugin, rerun every 2 seconds, that reads the same pane options as the tmux tabs (`@agent_state`, `@agent_state_since`, `@agent_notify`) with one `tmux list-panes -a`. It is deliberately not a streamable plugin: SwiftBar hides a streamable item for an instant on every update, and macOS then moves it to the end of the menu bar. The menu bar title shows icon and count, in the menu bar's own text color, for each of waiting 󰀩, unread 󰗠 and thinking 󰚩 that has agents (idle is left out, it needs nothing from you); when none of those has agents it shows a grey 󱙺 without a count rather than hiding, since a hidden item loses its menu bar position. ANSI colors in the title render as broken blocks in SwiftBar. The menu lists agents in four groups (Esperando, Por revisar, Trabajando, Idle) with window, Claude's pane title and time since the last state change; clicking one runs `agent-focus`. Only agents inside tmux are listed.
 
+`CMD+OPTION+A` (`HOTKEY` in the script) opens the menu from any app, and pressing it again closes it; arrows and Enter pick an agent. SwiftBar pauses its own hotkeys while a menu is open, so closing relies on the no-op "Cerrar" row, which carries the same `shortcut=` as the title: do not remove it. Group headers are colored with ANSI 256-color codes (`ansi=true`) instead of `color=`, because SwiftBar makes every row with `color=` selectable and the arrow keys would stop on it.
+
 Setup on a new computer:
 1. `brew install --cask swiftbar`
 2. `defaults write com.ameba.SwiftBar PluginDirectory -string "$HOME/.config/swiftbar"` (the folder must hold only plugins), then copy the plugin there as `claude-agents.2s.sh` (executable).
