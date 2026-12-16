@@ -215,6 +215,15 @@ compdef _repo repo
 # Quick navigate to git worktree by branch name
 cdwt() { cd "$(git worktree list | grep "$1" | awk '{print $1}')" }
 
+# Live preview of a Claude Code plan: `plan` opens the most recently modified one,
+# `plan <file.md>` opens that file. Reloads on save; Ctrl+E edits it in nvim.
+plan() {
+  local -a plans=(~/.claude/plans/*.md(N.om))
+  local file="${1:-$plans[1]}"
+  [[ -n "$file" ]] || { echo "No plans in ~/.claude/plans" >&2; return 1 }
+  leaf --watch --editor nvim "$file"
+}
+
 # Run a command in a visible tmux pane; block until it finishes; return its exit code.
 # Output streams live in the pane (via tee) AND is captured whole. Event-driven via
 # `tmux wait-for` — no polling. Usage: tmux-run <session:window.pane> <command...>

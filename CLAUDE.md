@@ -129,6 +129,7 @@ Setup on a new computer:
 - `lt` → `ls -lht`
 - `py` → python3, `tf` → terraform
 - `cdwt <branch>` → navigate to git worktree by branch name
+- `plan [file.md]` → live preview of the latest Claude Code plan (or the given file) with `leaf` (`brew install leaf-markdown-viewer`, not the unrelated `leaf` formula)
 - `git aic` → `git commit` with a Claude-written message (`-a`, `-y` skip editor, `--amend`, `-p` print only; `GIT_AIC_MODEL` overrides the default `sonnet`)
 - Git: `pl`=pull, `ps`=push, `cm`=commit -m, `s`=status, `ch`=checkout, `l`=log --oneline
 
