@@ -18,6 +18,12 @@ These apply to every Claude Code session, across all projects.
 - When launching background agents (Agent/Workflow tool calls), consider matching the model (Sonnet, Opus, or Fable) and reasoning effort to the task's complexity, rather than always defaulting to the inherited model.
 - If you choose a different model than the current session's default for a specific agent, state which model (and effort, if non-default) before launching it.
 
+## Messaging Other Claude Sessions
+
+- To send a message or context to another Claude Code session, always use Claude Code's own messaging: `ListAgents` to find the session, then `SendMessage` to its name. Never type into its pane with `tmux send-keys` or `paste-buffer`, even when I identify the session by its tmux pane (e.g. `main:5.2`).
+- To map a pane to a session, match the `@window.%pane` ids that `ListAgents` prints with `tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index} #{window_id}.#{pane_id}'`.
+- tmux is still fine for reading panes, and for shells or servers, which are not Claude sessions.
+
 ## UI Verification Screenshots
 
 - Whenever the `ui-verifier` agent finishes (or you run the `ui-preview` skill yourself), show me the generated screenshots in your reply as clickable markdown links with `file://` URLs, so I can open them from the session. Put the gallery (`index.html`) first, then one link per state, with defect states first and marked ⚠.
@@ -38,7 +44,7 @@ These apply to every Claude Code session, across all projects.
 Scope: applies only to the `backend` and `turborepo-frontend` repos, including any of their git worktrees (e.g. checkouts under `~/WORKSPACES/*`). Not a general rule for every project.
 
 - In those repos, do NOT run typecheck, lint, build, or test commands on my local machine (`pnpm typecheck`, `tsc`, `pnpm build`, `pnpm test`, etc.) — my machine cannot handle the load and it crashes badly, which affects me a lot. This overrides any per-repo CLAUDE.md instruction that suggests running these locally.
-- This also covers commands that trigger a full build/compile *indirectly* as a side effect (pre/post hooks included). Before running any unfamiliar pnpm/npm script locally in these repos, check what it actually invokes for a build/compile step, and avoid it if so.
+- This also covers commands that trigger a full build/compile _indirectly_ as a side effect (pre/post hooks included). Before running any unfamiliar pnpm/npm script locally in these repos, check what it actually invokes for a build/compile step, and avoid it if so.
 - Exception: `pnpm migration:generate` and `pnpm prod:migration:generate` in the backend repo are approved to run locally, even though the `pretypeorm` hook triggers a `nest build`. No need to ask first.
 - Default workflow instead: commit the changes, rebase onto the target base branch, push, and open a PR — then let CI run these checks on GitHub and monitor the PR's check runs for me. Report back what passed/failed from there.
 - Only run one of these commands (including ones with a hidden build step) locally if I explicitly ask you to in the moment.
