@@ -22,6 +22,7 @@ These apply to every Claude Code session, across all projects.
 
 - To send a message or context to another Claude Code session, always use Claude Code's own messaging: `ListAgents` to find the session, then `SendMessage` to its name. Never type into its pane with `tmux send-keys` or `paste-buffer`, even when I identify the session by its tmux pane (e.g. `main:5.2`).
 - To map a pane to a session, match the `@window.%pane` ids that `ListAgents` prints with `tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index} #{window_id}.#{pane_id}'`.
+- If I give an agent id like `@15.%106` (copied with tmux `prefix + e`), find the `ListAgents` row that prints that exact id and `SendMessage` to its name. Do not guess from the pane title.
 - tmux is still fine for reading panes, and for shells or servers, which are not Claude sessions.
 
 ## UI Verification Screenshots

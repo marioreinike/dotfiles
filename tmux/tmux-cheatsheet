@@ -63,6 +63,7 @@ C-Enter                Clear screen+scrollback, then execute
 ── Other ──
 prefix + K             Clear screen and scrollback
 prefix + Ctrl+p        Copy pane ID to clipboard
+prefix + e             Copy agent id (@window.%pane) for messaging between agents
 prefix + Y             Copy last command (text only) to clipboard
 prefix + O             Copy last command + its output to clipboard
 prefix + Ctrl+c        Open VS Code (current dir)
