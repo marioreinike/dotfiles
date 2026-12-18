@@ -200,7 +200,8 @@ repo() {
     print -l $base/*(/N:t)
     return
   fi
-  local target=$base/$1
+  local -A aliases=(frontend turborepo-frontend)
+  local target=$base/${aliases[$1]:-$1}
   [[ -d $target ]] || { print -u2 "repo: no such directory: $target"; return 1 }
   cd $target
 }
