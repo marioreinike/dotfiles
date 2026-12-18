@@ -63,7 +63,7 @@ C-Enter                Clear screen+scrollback, then execute
 ── Other ──
 prefix + K             Clear screen and scrollback
 prefix + Ctrl+p        Copy pane ID to clipboard
-prefix + e             Copy agent id (@window.%pane) for messaging between agents
+prefix + i             Copy agent id (@window.%pane) for messaging between agents
 prefix + Y             Copy last command (text only) to clipboard
 prefix + O             Copy last command + its output to clipboard
 prefix + Ctrl+c        Open VS Code (current dir)
@@ -71,7 +71,6 @@ prefix + A             Agent dashboard (Claude Code monitor)
 prefix + u             Mark agent in pane as unread (toggle; cleared on next prompt)
 prefix + g             Lazygit popup (current dir)
 prefix + T             Terminal popup (current dir)
-prefix + i             Info popup (dir + git summary)
 prefix + /             Search keybindings (this menu)
 prefix + r             Reload config
 prefix + :             tmux command line
