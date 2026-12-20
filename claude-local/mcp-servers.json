@@ -5,7 +5,7 @@
   },
   "datadog-mcp": {
     "type": "http",
-    "url": "https://mcp.datadoghq.com/api/unstable/mcp-server/mcp",
+    "url": "https://mcp.datadoghq.com/v1/mcp",
     "headers": {
       "DD_API_KEY": "# REDACTED - set this manually",
       "DD_APPLICATION_KEY": "# REDACTED - set this manually"
